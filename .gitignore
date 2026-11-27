@@ -1,0 +1,17 @@
+
+# Local database credentials (each dev keeps their own copy)
+app/config/database.php
+
+# Uploaded apartment photos (ignore user uploads, keep folder)
+public/uploads/apartments/*
+!public/uploads/apartments/.gitkeep
+
+# OS & Editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Logs & environment files
+*.log
+.env
