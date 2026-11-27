@@ -1,11 +1,32 @@
 <?php
 require_once __DIR__ . '/../app/config/database.php';
 require_once __DIR__ . '/../app/helpers/security.php';
+require_once __DIR__ . '/../app/controllers/AuthController.php';
+require_once __DIR__ . '/../app/controllers/UserController.php';
 
+$db = getDBConnection();
 $page = $_GET['page'] ?? 'home';
 
 // Central router — each member plugs their routes here
 switch ($page) {
+    // --- Membre 1 : Auth & Profile ---
+    case 'register':
+        (new AuthController($db))->register();
+        break;
+
+    case 'login':
+        (new AuthController($db))->login();
+        break;
+
+    case 'logout':
+        (new AuthController($db))->logout();
+        break;
+
+    case 'profile':
+        (new UserController($db))->profile();
+        break;
+
+    // --- Default Home ---
     case 'home':
     default:
         $pageTitle = 'Accueil - Location d\'appartements';
