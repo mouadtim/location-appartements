@@ -3,6 +3,7 @@ require_once __DIR__ . '/../app/config/database.php';
 require_once __DIR__ . '/../app/helpers/security.php';
 require_once __DIR__ . '/../app/controllers/AuthController.php';
 require_once __DIR__ . '/../app/controllers/UserController.php';
+require_once __DIR__ . '/../app/controllers/AdminController.php';
 
 $db = getDBConnection();
 $page = $_GET['page'] ?? 'home';
@@ -24,6 +25,19 @@ switch ($page) {
 
     case 'profile':
         (new UserController($db))->profile();
+        break;
+
+    // --- Membre 1 : Administration ---
+    case 'admin-dashboard':
+        (new AdminController($db))->dashboard();
+        break;
+
+    case 'admin-moderate-apartment':
+        (new AdminController($db))->moderateApartment();
+        break;
+
+    case 'admin-manage-user':
+        (new AdminController($db))->manageUser();
         break;
 
     // --- Default Home ---
