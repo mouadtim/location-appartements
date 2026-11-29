@@ -101,4 +101,47 @@ class User
 
         return $row && password_verify($plainPassword, $row['password']);
     }
+
+
+    /**
+     * Get all users for Admin supervision
+     */
+    public function getAll(): array
+    {
+        $stmt = $this->db->query(
+            "SELECT id, full_name, email, phone, role, is_active, created_at
+             FROM users
+             ORDER BY created_at DESC"
+        );
+
+        return $stmt->fetchAll();
+    }
+
+    /**
+     * Toggle user active status (activate/ban)
+     */
+    public function toggleActive(int $id): bool
+    {
+        $stmt = $this->db->prepare(
+            "UPDATE users
+             SET is_active = NOT is_active
+             WHERE id = :id AND role != 'admin'"
+        );
+
+        return $stmt->execute(['id' => $id]);
+    }
+
+    /**
+     * Delete a non-admin user
+     */
+    public function deleteUser(int $id): bool
+    {
+        $stmt = $this->db->prepare(
+            "DELETE FROM users
+             WHERE id = :id AND role != 'admin'"
+        );
+
+        return $stmt->execute(['id' => $id]);
+    }
+
 }
