@@ -2,7 +2,7 @@
 
 <footer class="bg-dark text-white text-center py-3 mt-auto">
     <div class="container">
-        <small>&copy; <?= date('Y') ?> ImmoLoc — Projet Web Gestion de Location d'Appartements</small>
+        <small>&copy; <?= date('Y') ?> ImmoLoc Projet Web Gestion de Location d'Appartements</small>
     </div>
 </footer>
 

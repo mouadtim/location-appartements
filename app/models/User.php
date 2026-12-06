@@ -110,8 +110,8 @@ class User
     {
         $stmt = $this->db->query(
             "SELECT id, full_name, email, phone, role, is_active, created_at
-             FROM users
-             ORDER BY created_at DESC"
+            FROM users
+            ORDER BY created_at DESC"
         );
 
         return $stmt->fetchAll();
@@ -124,8 +124,8 @@ class User
     {
         $stmt = $this->db->prepare(
             "UPDATE users
-             SET is_active = NOT is_active
-             WHERE id = :id AND role != 'admin'"
+            SET is_active = NOT is_active
+            WHERE id = :id AND role != 'admin'"
         );
 
         return $stmt->execute(['id' => $id]);
@@ -138,7 +138,7 @@ class User
     {
         $stmt = $this->db->prepare(
             "DELETE FROM users
-             WHERE id = :id AND role != 'admin'"
+            WHERE id = :id AND role != 'admin'"
         );
 
         return $stmt->execute(['id' => $id]);

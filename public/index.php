@@ -4,6 +4,7 @@ require_once __DIR__ . '/../app/helpers/security.php';
 require_once __DIR__ . '/../app/controllers/AuthController.php';
 require_once __DIR__ . '/../app/controllers/UserController.php';
 require_once __DIR__ . '/../app/controllers/AdminController.php';
+require_once __DIR__ . '/../app/controllers/ApartmentController.php';
 
 $db = getDBConnection();
 $page = $_GET['page'] ?? 'home';
@@ -38,6 +39,39 @@ switch ($page) {
 
     case 'admin-manage-user':
         (new AdminController($db))->manageUser();
+        break;
+    
+    // --- Membre 3 : Gestion des appartements ---
+    case 'owner-dashboard':
+        (new ApartmentController($db))->dashboard();
+        break;
+
+    case 'owner-apartments':
+        (new ApartmentController($db))->index();
+        break;
+
+    case 'owner-apartment-create':
+        (new ApartmentController($db))->create();
+        break;
+
+    case 'owner-apartment-edit':
+        (new ApartmentController($db))->edit();
+        break;
+
+    case 'owner-apartment-deactivate':
+        (new ApartmentController($db))->deactivate();
+        break;
+
+    case 'owner-apartment-reactivate':
+        (new ApartmentController($db))->reactivate();
+        break;
+
+    case 'owner-apartment-photo-upload':
+        (new ApartmentController($db))->uploadPhotos();
+        break;
+
+    case 'owner-apartment-photo-delete':
+        (new ApartmentController($db))->deletePhoto();
         break;
 
     // --- Default Home ---

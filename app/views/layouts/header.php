@@ -50,6 +50,11 @@ $role = currentUserRole();
                 <?php elseif ($role === 'owner'): ?>
                     <li class="nav-item">
                         <a class="nav-link" href="<?= BASE_URL ?>/index.php?page=owner-dashboard">
+                            Tableau de bord
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="<?= BASE_URL ?>/index.php?page=owner-apartments">
                             Mes Appartements
                         </a>
                     </li>
@@ -84,8 +89,7 @@ $role = currentUserRole();
                     </li>
 
                     <li class="nav-item dropdown">
-                        <a class="nav-link dropdown-toggle" href="#"
-                           data-bs-toggle="dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown">
                             <i class="bi bi-person-circle"></i>
                             <?= e($_SESSION['user_name'] ?? 'Compte') ?>
                         </a>
@@ -114,8 +118,7 @@ $role = currentUserRole();
                     </li>
 
                     <li class="nav-item">
-                        <a class="btn btn-primary btn-sm ms-lg-2 mt-1 mt-lg-0"
-                           href="<?= BASE_URL ?>/index.php?page=register">
+                        <a class="btn btn-primary btn-sm ms-lg-2 mt-1 mt-lg-0" href="<?= BASE_URL ?>/index.php?page=register">
                             Inscription
                         </a>
                     </li>
@@ -131,7 +134,7 @@ $role = currentUserRole();
 
     <?php if ($flash): ?>
         <div class="alert alert-<?= e($flash['type']) ?> alert-dismissible fade show"
-             role="alert">
+            role="alert">
 
             <?= e($flash['message']) ?>
 

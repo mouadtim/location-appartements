@@ -5,6 +5,7 @@ app/config/database.php
 # Uploaded apartment photos (ignore user uploads, keep folder)
 public/uploads/apartments/*
 !public/uploads/apartments/.gitkeep
+!public/uploads/apartments/.htaccess
 
 # OS & Editor files
 .DS_Store
