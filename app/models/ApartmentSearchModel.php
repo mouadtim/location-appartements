@@ -35,7 +35,7 @@ class ApartmentSearchModel
                          LIMIT 1) AS cover_photo
                   FROM apartments a";
 
-        $where  = ["a.status = 'approved'"];
+        $where  = ["a.status = 'approved'", "a.is_active = 1"];
         $params = [];
 
         if ($city !== null && $city !== '') {
@@ -79,7 +79,7 @@ class ApartmentSearchModel
             "SELECT id, owner_id, title, description, address, city,
                     price_per_night, rooms, max_capacity, status
                FROM apartments
-              WHERE id = :id AND status = 'approved'
+              WHERE id = :id AND status = 'approved' AND is_active = 1
               LIMIT 1"
         );
         $stmt->execute([':id' => $id]);
@@ -110,7 +110,7 @@ class ApartmentSearchModel
     public function getCities(): array
     {
         $stmt = $this->db->prepare(
-            "SELECT DISTINCT city FROM apartments WHERE status = 'approved' ORDER BY city"
+                       "SELECT DISTINCT city FROM apartments WHERE status = 'approved' AND is_active = 1 ORDER BY city"
         );
         $stmt->execute();
 
