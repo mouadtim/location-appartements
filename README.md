@@ -372,10 +372,59 @@ http://localhost/location-appartements/public/index.php?page=login
 | `admin-dashboard` | `AdminController` | `dashboard()` |
 | `admin-moderate-apartment` | `AdminController` | `moderateApartment()` |
 | `admin-manage-user` | `AdminController` | `manageUser()` |
+| `owner-apartments` | `ApartmentController` | `index()` |
+| `owner-dashboard` | `ApartmentController` | `dashboard()` |
+| `owner-apartment-create` | `ApartmentController` | `create()` |
+| `owner-apartment-edit&id={id}` | `ApartmentController` | `edit()` |
+| `owner-apartment-deactivate` | `ApartmentController` | `deactivate()` |
+| `owner-apartment-reactivate` | `ApartmentController` | `reactivate()` |
+| `owner-apartment-photo-upload` | `ApartmentController` | `uploadPhotos()` |
+| `owner-apartment-photo-delete` | `ApartmentController` | `deletePhoto()` |
 
 **Important :** les liens présents dans `header.php` vers certaines fonctionnalités ne signifient pas que leurs routes sont déjà implémentées.
 
-Les routes telles que `owner-dashboard`, `messages`, `notifications` et `my-reservations` restent à intégrer avec les modules correspondants.
+Les routes `owner-reservations`, `messages`, `notifications` et `my-reservations` restent à intégrer avec les modules correspondants.
+
+La page `owner-apartments` permet de rechercher par titre ou ville, filtrer par
+statut administratif et activation, et parcourir les résultats par pages de
+9 annonces. Le statut administratif (en attente, approuvé ou refusé) est
+distinct de l'activation par le propriétaire ; une annonce publique doit être
+à la fois approuvée et activée.
+
+### Téléversement des photos d'appartement
+
+Le propriétaire peut ajouter et supprimer jusqu'à 15 photos par appartement.
+Les formats acceptés sont JPG, PNG et WebP, avec une taille maximale de 5 Mo
+par photo. Le serveur vérifie le type MIME réel et le contenu de l'image ; les
+noms enregistrés sont générés côté serveur.
+
+Dans `php.ini`, vérifier que `upload_max_filesize` vaut au moins `5M`,
+que `max_file_uploads` vaut au moins `15` et que le dossier
+`public/uploads/apartments/` est accessible en écriture par Apache. La taille
+totale d'un envoi dépend aussi de `post_max_size` ; si elle est dépassée,
+l'application demande de téléverser les photos en plusieurs fois. Pour envoyer
+les quinze photos de 5 Mo en une seule fois, `post_max_size` doit être augmenté
+(environ `80M`).
+
+### Checklist de tests manuels — Module 3
+
+| Scénario | Résultat attendu |
+|---|---|
+| Un propriétaire crée une annonce valide | Elle apparaît dans sa liste avec le statut `pending`. |
+| Un formulaire d'annonce contient des valeurs invalides | Des erreurs sont affichées et aucune annonce n'est créée/modifiée. |
+| Un client ouvre une route propriétaire | L'accès est refusé côté serveur. |
+| Un propriétaire ouvre/modifie l'annonce d'un autre propriétaire | L'annonce est traitée comme introuvable ; aucune donnée ne change. |
+| Un propriétaire modifie une annonce approuvée | Elle repasse à `pending` pour une nouvelle validation. |
+| Un propriétaire désactive puis réactive une annonce | `is_active` change, le statut administratif et les réservations restent inchangés. |
+| Un propriétaire recherche par titre/ville et combine les filtres de statut et d'activation | Seules ses annonces correspondant aux critères sont affichées ; la pagination conserve les filtres. |
+| Un terme de recherche contient des apostrophes ou des caractères SQL | La recherche reste limitée aux annonces du propriétaire et ne produit pas d'erreur SQL. |
+| Un filtre de statut ou un numéro de page est invalide | Une erreur compréhensible est signalée ; aucune donnée n'est modifiée. |
+| Un formulaire sensible est envoyé sans jeton CSRF valide | L'action est refusée et l'annonce ou la photo reste inchangée. |
+| Une photo JPG, PNG ou WebP valide est ajoutée | Elle est stockée sous un nom généré et son chemin est enregistré en base. |
+| Une image invalide, un format non accepté ou un fichier de plus de 5 Mo est envoyé | L'envoi est refusé et la galerie reste inchangée. |
+| La limite de 15 photos est atteinte | Toute photo supplémentaire est refusée. |
+| La photo principale est supprimée | Une autre photo devient principale si l'appartement en a encore. |
+| Les compteurs du tableau de bord sont consultés | Ils correspondent aux annonces du propriétaire et ne sont pas accessibles au client. |
 
 ### Convention pour ajouter une route
 

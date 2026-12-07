@@ -49,19 +49,19 @@ class AdminModel
     {
         $sql = "
             SELECT a.*, 
-                   u.full_name AS owner_name,
-                   u.email AS owner_email,
-                   (
-                       SELECT file_path
-                       FROM apartment_photos
-                       WHERE apartment_id = a.id
-                       ORDER BY is_cover DESC, id ASC
-                       LIMIT 1
-                   ) AS cover_photo
+                u.full_name AS owner_name,
+                u.email AS owner_email,
+                (
+                    SELECT file_path
+                    FROM apartment_photos
+                    WHERE apartment_id = a.id
+                    ORDER BY is_cover DESC, id ASC
+                    LIMIT 1
+                ) AS cover_photo
             FROM apartments a
             JOIN users u ON a.owner_id = u.id
             ORDER BY FIELD(a.status, 'pending', 'approved', 'rejected'),
-                     a.created_at DESC
+                    a.created_at DESC
         ";
 
         return $this->db->query($sql)->fetchAll();
@@ -82,9 +82,9 @@ class AdminModel
             // Find the apartment and its owner
             $stmt = $this->db->prepare(
                 "SELECT title, owner_id
-                 FROM apartments
-                 WHERE id = :id
-                 LIMIT 1"
+                FROM apartments
+                WHERE id = :id
+                LIMIT 1"
             );
 
             $stmt->execute(['id' => $apartmentId]);
@@ -98,8 +98,8 @@ class AdminModel
             // Update the apartment status
             $update = $this->db->prepare(
                 "UPDATE apartments
-                 SET status = :status
-                 WHERE id = :id"
+                SET status = :status
+                WHERE id = :id"
             );
 
             $update->execute([
@@ -116,7 +116,7 @@ class AdminModel
 
             $notification = $this->db->prepare(
                 "INSERT INTO notifications (user_id, content, link)
-                 VALUES (:user_id, :content, :link)"
+                VALUES (:user_id, :content, :link)"
             );
 
             $notification->execute([
@@ -129,7 +129,6 @@ class AdminModel
             $this->db->commit();
 
             return true;
-
         } catch (Throwable $e) {
             if ($this->db->inTransaction()) {
                 $this->db->rollBack();
@@ -146,10 +145,10 @@ class AdminModel
     {
         $sql = "
             SELECT r.*,
-                   a.title AS apartment_title,
-                   a.city,
-                   c.full_name AS client_name,
-                   o.full_name AS owner_name
+                a.title AS apartment_title,
+                a.city,
+                c.full_name AS client_name,
+                o.full_name AS owner_name
             FROM reservations r
             JOIN apartments a ON r.apartment_id = a.id
             JOIN users c ON r.client_id = c.id

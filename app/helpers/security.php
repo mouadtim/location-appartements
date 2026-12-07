@@ -6,8 +6,11 @@ if (session_status() === PHP_SESSION_NONE) {
 }
 
 // Automatically detect the project folder name
-$projectFolder = basename(dirname(__DIR__, 2));
-define('BASE_URL', '/' . $projectFolder . '/public');
+// Automatically detect the public folder URL
+define(
+    'BASE_URL',
+    rtrim(str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'])), '/')
+);
 
 /**
  * Escape output against XSS

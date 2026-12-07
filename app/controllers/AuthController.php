@@ -73,55 +73,55 @@ class AuthController
     /**
      * Display & process Login form
      */
-    public function login(): void
-    {
-        if (isLoggedIn()) {
-            header('Location: ' . BASE_URL . '/index.php');
-            exit;
-        }
+        public function login(): void
+        {
+            if (isLoggedIn()) {
+                header('Location: ' . BASE_URL . '/index.php');
+                exit;
+            }
 
-        $error = null;
-        $email = '';
+            $error = null;
+            $email = '';
 
-        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-            if (!verifyCsrfToken($_POST['csrf_token'] ?? null)) {
-                $error = "Jeton de sécurité invalide. Veuillez réessayer.";
-            } else {
-                $email    = trim($_POST['email'] ?? '');
-                $password = $_POST['password'] ?? '';
-
-                $user = $this->userModel->findByEmail($email);
-
-                if (!$user || !password_verify($password, $user['password'])) {
-                    $error = "Email ou mot de passe incorrect.";
-                } elseif ((int)$user['is_active'] !== 1) {
-                    $error = "Votre compte a été désactivé par l'administrateur.";
+            if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+                if (!verifyCsrfToken($_POST['csrf_token'] ?? null)) {
+                    $error = "Jeton de sécurité invalide. Veuillez réessayer.";
                 } else {
-                    // Prevent session fixation attacks
-                    session_regenerate_id(true);
+                    $email    = trim($_POST['email'] ?? '');
+                    $password = $_POST['password'] ?? '';
 
-                    $_SESSION['user_id']   = (int)$user['id'];
-                    $_SESSION['user_name'] = $user['full_name'];
-                    $_SESSION['user_role'] = $user['role'];
+                    $user = $this->userModel->findByEmail($email);
 
-                    setFlash('success', 'Bienvenue, ' . $user['full_name'] . ' !');
-
-                    // Role-based redirect
-                    if ($user['role'] === 'admin') {
-                        header('Location: ' . BASE_URL . '/index.php?page=admin-dashboard');
-                    } elseif ($user['role'] === 'owner') {
-                        header('Location: ' . BASE_URL . '/index.php?page=owner-dashboard');
+                    if (!$user || !password_verify($password, $user['password'])) {
+                        $error = "Email ou mot de passe incorrect.";
+                    } elseif ((int)$user['is_active'] !== 1) {
+                        $error = "Votre compte a été désactivé par l'administrateur.";
                     } else {
-                        header('Location: ' . BASE_URL . '/index.php');
+                        // Prevent session fixation attacks
+                        session_regenerate_id(true);
+
+                        $_SESSION['user_id']   = (int)$user['id'];
+                        $_SESSION['user_name'] = $user['full_name'];
+                        $_SESSION['user_role'] = $user['role'];
+
+                        setFlash('success', 'Bienvenue, ' . $user['full_name'] . ' !');
+
+                        // Role-based redirect
+                        if ($user['role'] === 'admin') {
+                            header('Location: ' . BASE_URL . '/index.php?page=admin-apartments');
+                        } elseif ($user['role'] === 'owner') {
+                            header('Location: ' . BASE_URL . '/index.php?page=owner-apartments');
+                        } else {
+                            header('Location: ' . BASE_URL . '/index.php');
+                        }
+                        exit;
                     }
-                    exit;
                 }
             }
-        }
 
-        $pageTitle = 'Connexion - ImmoLoc';
-        require_once __DIR__ . '/../views/auth/login.php';
-    }
+            $pageTitle = 'Connexion - ImmoLoc';
+            require_once __DIR__ . '/../views/auth/login.php';
+        }
 
     /**
      * Logout & destroy session
