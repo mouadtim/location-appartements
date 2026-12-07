@@ -22,7 +22,7 @@ require_once __DIR__ . '/../layouts/header.php';
     <div class="alert alert-info py-5 text-center">
         <h4 class="fw-bold mb-3">Aucun résultat trouvé</h4>
         <p class="mb-0">Nous n'avons trouvé aucun appartement correspondant à vos critères.</p>
-        <a href="<?= e(BASE_URL) ?>/index.php?page=home" class="btn btn-primary mt-3">Modifier la recherche</a>
+        <a href="<?= e(BASE_URL) ?>/index.php?page=search" class="btn btn-primary mt-3">Modifier la recherche</a>
     </div>
 <?php else: ?>
     <div class="row g-4">
