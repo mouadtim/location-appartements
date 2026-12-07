@@ -166,14 +166,14 @@ require_once __DIR__ . '/../layouts/header.php';
 
                                     <td class="text-end">
                                         <form method="POST"
-                                              action="<?= BASE_URL ?>/index.php?page=admin-moderate-apartment"
-                                              class="d-inline">
+                                            action="<?= BASE_URL ?>/index.php?page=admin-moderate-apartment"
+                                            class="d-inline">
 
                                             <?= csrfField() ?>
 
                                             <input type="hidden"
-                                                   name="apartment_id"
-                                                   value="<?= (int)$apt['id'] ?>">
+                                                name="apartment_id"
+                                                value="<?= (int)$apt['id'] ?>">
 
                                             <?php if ($apt['status'] !== 'approved'): ?>
                                                 <button type="submit"
@@ -258,14 +258,14 @@ require_once __DIR__ . '/../layouts/header.php';
                                 <td class="text-end">
                                     <?php if ($u['role'] !== 'admin'): ?>
                                         <form method="POST"
-                                              action="<?= BASE_URL ?>/index.php?page=admin-manage-user"
-                                              class="d-inline">
+                                            action="<?= BASE_URL ?>/index.php?page=admin-manage-user"
+                                            class="d-inline">
 
                                             <?= csrfField() ?>
 
                                             <input type="hidden"
-                                                   name="user_id"
-                                                   value="<?= (int)$u['id'] ?>">
+                                                name="user_id"
+                                                value="<?= (int)$u['id'] ?>">
 
                                             <button type="submit"
                                                     name="action"

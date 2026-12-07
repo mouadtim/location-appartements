@@ -1,5 +1,11 @@
+
 -- ============================================================================
--- Base de données : location_appartements 
+-- Projet 6 : Application Web de gestion de location d'appartements
+-- Base de données : location_appartements
+--
+-- IMPORTANT :
+-- Script d'installation initiale à exécuter une seule fois sur une base vierge.
+-- Ne pas réimporter après avoir commencé à enregistrer des données.
 -- ============================================================================
 
 CREATE DATABASE IF NOT EXISTS `location_appartements`
@@ -8,20 +14,11 @@ CREATE DATABASE IF NOT EXISTS `location_appartements`
 
 USE `location_appartements`;
 
--- Désactiver temporairement les clés étrangères pour recréer proprement
-SET FOREIGN_KEY_CHECKS = 0;
-DROP TABLE IF EXISTS `notifications`;
-DROP TABLE IF EXISTS `messages`;
-DROP TABLE IF EXISTS `conversations`;
-DROP TABLE IF EXISTS `reservations`;
-DROP TABLE IF EXISTS `apartment_photos`;
-DROP TABLE IF EXISTS `apartments`;
-DROP TABLE IF EXISTS `users`;
-SET FOREIGN_KEY_CHECKS = 1;
+-- ----------------------------------------------------------------------------
+-- 1. Table users
+-- Administrateur, propriétaire et client
+-- ----------------------------------------------------------------------------
 
--- ----------------------------------------------------------------------------
--- 1. Table `users` (Administrateur, Propriétaire, Client)
--- ----------------------------------------------------------------------------
 CREATE TABLE `users` (
   `id` INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   `full_name` VARCHAR(100) NOT NULL,
@@ -35,8 +32,21 @@ CREATE TABLE `users` (
 ) ENGINE=InnoDB;
 
 -- ----------------------------------------------------------------------------
--- 2. Table `apartments` (Annonces des propriétaires - RG02, RG03)
+-- 2. Table apartments
+-- Annonces des propriétaires
+--
+-- status :
+--   pending  : en attente de validation
+--   approved : approuvée par l'administrateur
+--   rejected : rejetée par l'administrateur
+--
+-- is_active :
+--   1 : annonce activée par le propriétaire
+--   0 : annonce désactivée par le propriétaire
+--
+-- Une annonce publique doit être approved ET active.
 -- ----------------------------------------------------------------------------
+
 CREATE TABLE `apartments` (
   `id` INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   `owner_id` INT UNSIGNED NOT NULL,
@@ -47,29 +57,42 @@ CREATE TABLE `apartments` (
   `price_per_night` DECIMAL(10, 2) NOT NULL,
   `rooms` INT UNSIGNED NOT NULL DEFAULT 1,
   `max_capacity` INT UNSIGNED NOT NULL DEFAULT 2,
-  `status` ENUM('pending', 'approved', 'rejected') NOT NULL DEFAULT 'pending',
+  `status` ENUM('pending', 'approved', 'rejected')
+    NOT NULL DEFAULT 'pending',
+  `is_active` TINYINT(1) NOT NULL DEFAULT 1,
   `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   `updated_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+
   CONSTRAINT `fk_apartments_owner`
-    FOREIGN KEY (`owner_id`) REFERENCES `users`(`id`) ON DELETE CASCADE
+    FOREIGN KEY (`owner_id`)
+    REFERENCES `users`(`id`)
+    ON DELETE RESTRICT
 ) ENGINE=InnoDB;
 
 -- ----------------------------------------------------------------------------
--- 3. Table `apartment_photos` (Plusieurs photos par appartement)
+-- 3. Table apartment_photos
+-- Plusieurs photos peuvent être associées à un appartement.
+-- La désactivation d'un appartement ne supprime aucune photo.
 -- ----------------------------------------------------------------------------
+
 CREATE TABLE `apartment_photos` (
   `id` INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   `apartment_id` INT UNSIGNED NOT NULL,
   `file_path` VARCHAR(255) NOT NULL,
   `is_cover` TINYINT(1) NOT NULL DEFAULT 0,
   `uploaded_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+
   CONSTRAINT `fk_photos_apartment`
-    FOREIGN KEY (`apartment_id`) REFERENCES `apartments`(`id`) ON DELETE CASCADE
+    FOREIGN KEY (`apartment_id`)
+    REFERENCES `apartments`(`id`)
+    ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
 -- ----------------------------------------------------------------------------
--- 4. Table `reservations` (RG04, RG05, RG06, RG07, RG08)
+-- 4. Table reservations
+-- Conservation de l'historique des réservations.
 -- ----------------------------------------------------------------------------
+
 CREATE TABLE `reservations` (
   `id` INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   `apartment_id` INT UNSIGNED NOT NULL,
@@ -78,36 +101,58 @@ CREATE TABLE `reservations` (
   `end_date` DATE NOT NULL,
   `guests_count` INT UNSIGNED NOT NULL,
   `total_price` DECIMAL(10, 2) NOT NULL,
-  `status` ENUM('pending', 'confirmed', 'rejected', 'cancelled') NOT NULL DEFAULT 'pending',
+  `status` ENUM('pending', 'confirmed', 'rejected', 'cancelled')
+    NOT NULL DEFAULT 'pending',
   `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   `updated_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+
   CONSTRAINT `fk_reservations_apartment`
-    FOREIGN KEY (`apartment_id`) REFERENCES `apartments`(`id`) ON DELETE CASCADE,
+    FOREIGN KEY (`apartment_id`)
+    REFERENCES `apartments`(`id`)
+    ON DELETE RESTRICT,
+
   CONSTRAINT `fk_reservations_client`
-    FOREIGN KEY (`client_id`) REFERENCES `users`(`id`) ON DELETE CASCADE
+    FOREIGN KEY (`client_id`)
+    REFERENCES `users`(`id`)
+    ON DELETE RESTRICT
 ) ENGINE=InnoDB;
 
 -- ----------------------------------------------------------------------------
--- 5. Table `conversations` (Échange entre un client et un propriétaire)
+-- 5. Table conversations
+-- Échanges entre un client et un propriétaire au sujet d'un appartement.
 -- ----------------------------------------------------------------------------
+
 CREATE TABLE `conversations` (
   `id` INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   `apartment_id` INT UNSIGNED NOT NULL,
   `owner_id` INT UNSIGNED NOT NULL,
   `client_id` INT UNSIGNED NOT NULL,
   `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-  UNIQUE KEY `uq_conversation_parties` (`apartment_id`, `owner_id`, `client_id`),
+
+  UNIQUE KEY `uq_conversation_parties`
+    (`apartment_id`, `owner_id`, `client_id`),
+
   CONSTRAINT `fk_conv_apartment`
-    FOREIGN KEY (`apartment_id`) REFERENCES `apartments`(`id`) ON DELETE CASCADE,
+    FOREIGN KEY (`apartment_id`)
+    REFERENCES `apartments`(`id`)
+    ON DELETE RESTRICT,
+
   CONSTRAINT `fk_conv_owner`
-    FOREIGN KEY (`owner_id`) REFERENCES `users`(`id`) ON DELETE CASCADE,
+    FOREIGN KEY (`owner_id`)
+    REFERENCES `users`(`id`)
+    ON DELETE RESTRICT,
+
   CONSTRAINT `fk_conv_client`
-    FOREIGN KEY (`client_id`) REFERENCES `users`(`id`) ON DELETE CASCADE
+    FOREIGN KEY (`client_id`)
+    REFERENCES `users`(`id`)
+    ON DELETE RESTRICT
 ) ENGINE=InnoDB;
 
 -- ----------------------------------------------------------------------------
--- 6. Table `messages`
+-- 6. Table messages
+-- Conservation des messages et de leur historique.
 -- ----------------------------------------------------------------------------
+
 CREATE TABLE `messages` (
   `id` INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   `conversation_id` INT UNSIGNED NOT NULL,
@@ -115,15 +160,23 @@ CREATE TABLE `messages` (
   `content` TEXT NOT NULL,
   `is_read` TINYINT(1) NOT NULL DEFAULT 0,
   `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+
   CONSTRAINT `fk_msg_conversation`
-    FOREIGN KEY (`conversation_id`) REFERENCES `conversations`(`id`) ON DELETE CASCADE,
+    FOREIGN KEY (`conversation_id`)
+    REFERENCES `conversations`(`id`)
+    ON DELETE RESTRICT,
+
   CONSTRAINT `fk_msg_sender`
-    FOREIGN KEY (`sender_id`) REFERENCES `users`(`id`) ON DELETE CASCADE
+    FOREIGN KEY (`sender_id`)
+    REFERENCES `users`(`id`)
+    ON DELETE RESTRICT
 ) ENGINE=InnoDB;
 
 -- ----------------------------------------------------------------------------
--- 7. Table `notifications`
+-- 7. Table notifications
+-- Les notifications sont associées à un utilisateur.
 -- ----------------------------------------------------------------------------
+
 CREATE TABLE `notifications` (
   `id` INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   `user_id` INT UNSIGNED NOT NULL,
@@ -131,15 +184,40 @@ CREATE TABLE `notifications` (
   `link` VARCHAR(255) DEFAULT NULL,
   `is_read` TINYINT(1) NOT NULL DEFAULT 0,
   `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+
   CONSTRAINT `fk_notif_user`
-    FOREIGN KEY (`user_id`) REFERENCES `users`(`id`) ON DELETE CASCADE
+    FOREIGN KEY (`user_id`)
+    REFERENCES `users`(`id`)
+    ON DELETE RESTRICT
 ) ENGINE=InnoDB;
 
 -- ============================================================================
--- Données de démonstration initiales
--- Mot de passe pour tous les comptes de test : password
+-- DONNÉES DE DÉMONSTRATION
+-- Mot de passe des trois comptes : password
+-- À insérer uniquement lors de l'installation initiale.
 -- ============================================================================
-INSERT INTO `users` (`full_name`, `email`, `password`, `phone`, `role`) VALUES
-('Admin Plateforme', 'admin@location.ma', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', '0600000001', 'admin'),
-('Karim Propriétaire', 'owner@location.ma', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', '0600000002', 'owner'),
-('Salma Client', 'client@location.ma', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', '0600000003', 'client');
+
+INSERT INTO `users`
+  (`full_name`, `email`, `password`, `phone`, `role`)
+VALUES
+  (
+    'Admin Plateforme',
+    'admin@location.ma',
+    '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi',
+    '0600000001',
+    'admin'
+  ),
+  (
+    'Karim Propriétaire',
+    'owner@location.ma',
+    '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi',
+    '0600000002',
+    'owner'
+  ),
+  (
+    'Salma Client',
+    'client@location.ma',
+    '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi',
+    '0600000003',
+    'client'
+  );
