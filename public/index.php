@@ -4,7 +4,7 @@ require_once __DIR__ . '/../app/helpers/security.php';
 require_once __DIR__ . '/../app/controllers/AuthController.php';
 require_once __DIR__ . '/../app/controllers/UserController.php';
 require_once __DIR__ . '/../app/controllers/AdminController.php';
-
+require_once __DIR__ . '/../app/controllers/SearchController.php';
 $db = getDBConnection();
 $page = $_GET['page'] ?? 'home';
 
@@ -39,6 +39,14 @@ switch ($page) {
     case 'admin-manage-user':
         (new AdminController($db))->manageUser();
         break;
+        // --- Membre 2 : Interface publique + recherche ---
+    case 'search':
+        (new SearchController($db))->index();
+        break;
+
+    case 'apartment-detail':
+        (new SearchController($db))->show();
+        break;
 
     // --- Default Home ---
     case 'home':
@@ -51,6 +59,7 @@ switch ($page) {
             <p class="lead text-muted">Socle technique PHP / MySQL / Bootstrap 5 opérationnel.</p>
             <span class="badge bg-success">Connexion Base de Données OK</span>
         </div>
+                <?php include __DIR__ . '/../app/views/client/partials/search_form.php'; ?>
         <?php
         require_once __DIR__ . '/../app/views/layouts/footer.php';
         break;
