@@ -37,8 +37,7 @@ $rooms       = (int) $apartment['rooms'];
 
 <link rel="stylesheet" href="<?= BASE_URL ?>/assets/css/frontend.css">
 
-<main class="py-5">
-    <div class="container">
+<div class="py-2">
 
         <a href="<?= BASE_URL ?>/index.php?page=search" class="btn btn-link ps-0 mb-3">
             &larr; Retour à la recherche

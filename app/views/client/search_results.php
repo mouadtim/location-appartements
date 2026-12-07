@@ -5,13 +5,13 @@
  *   $results         liste d'appartements (chaque ligne contient cover_photo)
  *   $filtersApplied  (optionnel) criteres actifs a afficher
  */
-$pageTitle = 'Recherche d\'appartements - ImmoLoc';
 require_once __DIR__ . '/../layouts/header.php';
 ?>
 <link rel="stylesheet" href="<?= e(BASE_URL) ?>/assets/css/frontend.css">
 
-<div class="d-flex justify-content-between align-items-center mb-4 py-2 border-bottom">
-    <?php include __DIR__ . '/partials/search_form.php'; ?>
+<?php include __DIR__ . '/partials/search_form.php'; ?>
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4 py-2 border-bottom">
     <h3 class="fw-bold text-dark mb-0">Résultats de recherche</h3>
     <?php if (!empty($filtersApplied)): ?>
         <span class="text-muted small"><?= e(implode(', ', $filtersApplied)) ?></span>
