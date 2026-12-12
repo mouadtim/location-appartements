@@ -1,0 +1,21 @@
+
+# Local database credentials (each dev keeps their own copy)
+app/config/database.php
+app/config/mail.php
+app/config/stripe.php
+/vendor/
+
+# Uploaded apartment photos (ignore user uploads, keep folder)
+public/uploads/apartments/*
+!public/uploads/apartments/.gitkeep
+!public/uploads/apartments/.htaccess
+
+# OS & Editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Logs & environment files
+*.log
+.env
